@@ -1,0 +1,8 @@
+{
+  "modDir": "../Contents/mods/AreaTasksMoveCorpseToCart",
+  "packageDir": "../Contents",
+  "runAll": ["capacity"],
+  "modSets": { "default": [] },
+  "failOnModErrors": true,
+  "allowedErrors": []
+}

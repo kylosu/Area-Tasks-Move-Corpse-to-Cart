@@ -1,0 +1,6 @@
+name=Area Tasks Move Corpse to Cart
+id=AreaTasksMoveCorpseToCart
+poster=poster.png
+description=Move zombie corpses from a selected area to one parked SaucedCarts trolley. Single-player only. Enable Corpse Storage in the SaucedCarts sandbox settings.
+require=AreaTasks,SaucedCarts
+versionMin=42.20.0
