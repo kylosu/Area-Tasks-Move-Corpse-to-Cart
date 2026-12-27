@@ -1,6 +1,7 @@
 """Make the Workshop GIFs and stills from the filmed clip (needs Pillow).
 
     python tools/make-workshop-clips.py <run folder> --game <ProjectZomboid folder>
+    python tools/make-workshop-clips.py <run folder> --game <ProjectZomboid folder> --poster-frame 186
 
 The run folder is a DevTests run of the `page-clip` batch. The game's screenshots leave out the mouse pointer, so this
 draws the game's own pointer where the clip had it. Choosing plays at normal speed and the hauling is sped up.
@@ -14,11 +15,13 @@ from PIL import Image, ImageChops, ImageDraw
 
 ROOT = Path(__file__).resolve().parent.parent
 IMAGES = ROOT / "docs/images/workshop"
+MOD = ROOT / "Contents/mods/AreaTasksMoveCorpseToCart/42"
 PREVIEW_LIMIT = 520_000  # Steam counts the preview against the 1 MB of cloud storage each player has for this game
 SPEED = {"start": 1, "menu": 1.3, "area": 1.3, "cart": 1.3, "work": 5, "done": 1}
 PAGE_FRAME_MS, PREVIEW_FRAME_MS = 150, 180
 # x, y, width, height on the 1280x720 screen.
 PAGE_CROP = (300, 60, 880, 550)
+POSTER_CROP = (460, 195, 340)  # x, y, side
 PREVIEW_MENU_CROP, PREVIEW_CROP = (360, 80, 500, 500), (320, 90, 600, 600)
 
 
@@ -46,6 +49,14 @@ def retime(frames, speed, frame_ms, skip=lambda frame: False):
         clock += (after[0] - frame[0]) / speed[frame[1]]
         due = max(due, clock - frame_ms)
     return picked
+
+
+def make_poster(picture):
+    """The in-game poster, and the PNG the in-game uploader sends as the Workshop preview."""
+    left, top, side = POSTER_CROP
+    still = Image.open(picture).convert("RGB").crop((left, top, left + side, top + side))
+    still.resize((512, 512), Image.LANCZOS).save(MOD / "poster.png", optimize=True)
+    still.resize((256, 256), Image.LANCZOS).save(ROOT / "preview.png", optimize=True)
 
 
 def compose(frame, crop, size, pointer):
@@ -108,7 +119,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("run", type=Path)
     parser.add_argument("--game", type=Path, required=True)
+    parser.add_argument("--poster-frame", type=int, help="make only the poster and preview.png, from this picture")
     args = parser.parse_args()
+    if args.poster_frame is not None:
+        make_poster(args.run / "screenshots" / f"clip-{args.poster_frame:04d}.png")
+        return
     frames = read_run(args.run)
     pointer = Image.open(args.game / "media/ui/cursor_white.png").convert("RGBA")
     IMAGES.mkdir(parents=True, exist_ok=True)
